@@ -1,0 +1,18 @@
+{
+  "name": "TEVISH — Assistive Vision & Real Map Navigation",
+  "short_name": "TEVISH",
+  "description": "Offline AI Assistive Perception & Street Navigation Platform for Blind & Low-Vision Users",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060B14",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

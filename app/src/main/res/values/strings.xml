@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TEVISH</string>
+    <string name="tagline">See the world through sound.</string>
+
+    <!-- Safety Disclaimer -->
+    <string name="safety_disclaimer">TEVISH is an assistive tool and is not a replacement for a white cane, guide dog, mobility training, or human assistance. Detection can fail. Stay aware of your surroundings.</string>
+    <string name="acknowledge">I Understand</string>
+
+    <!-- Status Messages -->
+    <string name="detection_active">Detection Active</string>
+    <string name="detection_paused">Detection Paused</string>
+    <string name="continuous_mode_on">Continuous Mode On</string>
+    <string name="continuous_mode_off">Continuous Mode Off</string>
+
+    <!-- Error Messages -->
+    <string name="camera_unavailable">Camera unavailable.</string>
+    <string name="detector_unavailable">Object detection unavailable.</string>
+    <string name="tts_unavailable">Offline speech unavailable.</string>
+    <string name="sensor_unavailable">Sensor unavailable.</string>
+    <string name="model_load_failed">Detection model failed to load.</string>
+
+    <!-- Directions -->
+    <string name="dir_far_left">far left</string>
+    <string name="dir_left">left</string>
+    <string name="dir_ahead">ahead</string>
+    <string name="dir_right">right</string>
+    <string name="dir_far_right">far right</string>
+
+    <!-- Distance Buckets -->
+    <string name="dist_immediate">immediate</string>
+    <string name="dist_near">near</string>
+    <string name="dist_mid">mid range</string>
+    <string name="dist_far">far</string>
+
+    <!-- Approach -->
+    <string name="approaching">approaching</string>
+
+    <!-- UI Labels -->
+    <string name="btn_toggle_detection">Toggle Detection</string>
+    <string name="btn_debug">Developer Info</string>
+    <string name="battery_label">Battery</string>
+
+    <!-- Debug Screen -->
+    <string name="debug_title">Developer Debug</string>
+    <string name="debug_fps">FPS: %1$.1f</string>
+    <string name="debug_inference">Inference: %1$d ms</string>
+    <string name="debug_latency_avg">Avg Latency: %1$d ms</string>
+    <string name="debug_latency_p50">P50 Latency: %1$d ms</string>
+    <string name="debug_latency_p95">P95 Latency: %1$d ms</string>
+    <string name="debug_delegate">Delegate: %1$s</string>
+
+    <!-- Accessibility -->
+    <string name="cd_camera_preview">Camera preview showing the environment</string>
+    <string name="cd_detection_status">Detection status indicator</string>
+    <string name="cd_toggle_button">Toggle detection on or off</string>
+</resources>

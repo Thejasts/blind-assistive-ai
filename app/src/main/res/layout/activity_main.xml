@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_dark"
+    tools:context=".ui.MainActivity">
+
+    <!-- Full-Screen Camera Preview -->
+    <androidx.camera.view.PreviewView
+        android:id="@+id/camera_preview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/cd_camera_preview"
+        android:importantForAccessibility="no" />
+
+    <!-- Real-Time Detection Bounding Box & Route Guidance Overlay -->
+    <com.tevish.ui.OverlayView
+        android:id="@+id/overlay_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
+    <!-- Top Floating HUD Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
+
+        <!-- App Brand Pill -->
+        <TextView
+            android:id="@+id/text_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_status_pill"
+            android:paddingStart="14dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="6dp"
+            android:text="@string/app_name"
+            android:textColor="@color/white"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.08"
+            android:contentDescription="@string/app_name"
+            android:importantForAccessibility="yes" />
+
+        <!-- Status Pill -->
+        <TextView
+            android:id="@+id/text_status"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_status_pill"
+            android:gravity="center"
+            android:paddingStart="8dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="6dp"
+            android:text="@string/detection_paused"
+            android:textColor="@color/status_active"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:contentDescription="@string/cd_detection_status"
+            android:importantForAccessibility="yes" />
+
+        <!-- Map Navigation Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_map"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="36dp"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:text="MAP"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            app:cornerRadius="18dp"
+            app:backgroundTint="#990284C7"
+            app:strokeColor="#50FFFFFF"
+            app:strokeWidth="1dp"
+            android:contentDescription="Open real pedestrian map navigation"
+            android:layout_marginEnd="4dp" />
+
+        <!-- Settings Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_settings"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="36dp"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:text="SET"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            app:cornerRadius="18dp"
+            app:backgroundTint="#991E293B"
+            app:strokeColor="#40FFFFFF"
+            app:strokeWidth="1dp"
+            android:contentDescription="Open settings to configure emergency contact"
+            android:layout_marginEnd="4dp" />
+
+        <!-- Debug / Info Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_debug"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="36dp"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:text="INFO"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.05"
+            android:textColor="@color/white"
+            app:cornerRadius="18dp"
+            app:backgroundTint="#991E293B"
+            app:strokeColor="#40FFFFFF"
+            app:strokeWidth="1dp" />
+
+    </LinearLayout>
+
+    <!-- Bottom Floating HUD -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp">
+
+        <!-- Last Detection / Navigation Card -->
+        <TextView
+            android:id="@+id/text_last_detection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="54dp"
+            android:gravity="center"
+            android:background="@drawable/bg_hud_card"
+            android:paddingStart="18dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="12dp"
+            android:layout_marginBottom="10dp"
+            android:text="TEVISH ready. Point camera forward."
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:importantForAccessibility="yes" />
+
+        <!-- Mode Row: Indicator + SOS button -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="10dp">
+
+            <!-- Mode Indicator Pill -->
+            <TextView
+                android:id="@+id/text_mode_indicator"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_status_pill"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp"
+                android:text="WALK MODE"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:importantForAccessibility="yes"
+                android:contentDescription="Current mode: Walk mode"
+                android:layout_marginEnd="8dp" />
+
+            <!-- SOS Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_sos"
+                android:layout_width="90dp"
+                android:layout_height="56dp"
+                android:text="SOS"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                app:backgroundTint="#CCD32F2F"
+                app:cornerRadius="12dp"
+                app:strokeColor="#FFCDD2"
+                app:strokeWidth="2dp"
+                android:contentDescription="Emergency SOS button. Tap to trigger SOS countdown."
+                android:importantForAccessibility="yes" />
+
+        </LinearLayout>
+
+        <!-- Control Row: Mode Toggle + Detection Toggle -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <!-- Mode Toggle Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_mode_toggle"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:text="Currency"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                app:cornerRadius="22dp"
+                app:backgroundTint="#99E65100"
+                app:strokeColor="#50FFFFFF"
+                app:strokeWidth="1dp"
+                android:contentDescription="Toggle between Walk and Currency detection modes" />
+
+            <!-- Detection Toggle -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_toggle"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:text="@string/btn_toggle_detection"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                app:cornerRadius="22dp"
+                app:backgroundTint="#661565C0"
+                app:strokeColor="#50FFFFFF"
+                app:strokeWidth="1dp"
+                android:contentDescription="@string/cd_toggle_button"
+                android:importantForAccessibility="yes" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</FrameLayout>

@@ -1,0 +1,10 @@
+{
+  "name": "tevish-web",
+  "version": "1.0.0",
+  "description": "TEVISH Web Assistant Server",
+  "main": "web/server.js",
+  "scripts": {
+    "start": "node web/server.js",
+    "dev": "node web/server.js"
+  }
+}

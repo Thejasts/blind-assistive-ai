@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEVISH — Download App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(ellipse at top, #0f1f3d 0%, #070b14 60%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: #f8fafc;
+        }
+
+        .card {
+            background: rgba(14, 22, 38, 0.96);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            border-radius: 24px;
+            padding: 40px 32px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(59, 130, 246, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -60px; left: -60px; right: -60px;
+            height: 180px;
+            background: radial-gradient(ellipse, rgba(59,130,246,0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .logo-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .logo-mark {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; font-weight: 900; color: #fff;
+            box-shadow: 0 0 20px rgba(59,130,246,0.45);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 0.88rem;
+            margin-bottom: 28px;
+            margin-top: 4px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .qr-wrap {
+            background: white;
+            border-radius: 18px;
+            padding: 16px;
+            display: inline-block;
+            margin: 0 auto 28px auto;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .qr-wrap img {
+            display: block;
+            width: 220px;
+            height: 220px;
+        }
+
+        .qr-label {
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            padding: 4px 14px;
+            border-radius: 99px;
+            white-space: nowrap;
+        }
+
+        .instructions {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .instructions strong {
+            color: #f1f5f9;
+        }
+
+        .url-box {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .url-label {
+            font-size: 0.68rem;
+            color: #475569;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 4px;
+        }
+
+        .url-box a {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: #38bdf8;
+            word-break: break-all;
+            text-decoration: underline;
+        }
+
+        .btn-download {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            letter-spacing: 0.02em;
+            box-shadow: 0 6px 20px rgba(16,185,129,0.4);
+            transition: all 0.2s;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(16,185,129,0.5);
+        }
+
+        .note {
+            margin-top: 18px;
+            font-size: 0.78rem;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .note strong { color: #94a3b8; }
+
+        .badge-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: rgba(22, 34, 56, 0.9);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .badge span { color: #60a5fa; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo-row">
+            <div class="logo-mark">T</div>
+            <h1>TEVISH</h1>
+        </div>
+        <p class="subtitle">Offline AI Assistive Vision</p>
+
+        <div class="qr-wrap">
+            <img id="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&color=000000&bgcolor=ffffff&data=http://10.236.215.104:8080/tevish.apk" alt="Scan to download TEVISH APK">
+            <span class="qr-label">📲 SCAN TO INSTALL</span>
+        </div>
+
+        <br><br>
+
+        <p class="instructions">
+            <strong>Step 1:</strong> Connect your phone to the <strong>same Wi-Fi</strong> as this PC.<br>
+            <strong>Step 2:</strong> Scan the QR code above <em>or</em> tap the download button.<br>
+            <strong>Step 3:</strong> Allow "Install from Unknown Sources" in Android settings.
+        </p>
+
+        <div class="url-box">
+            <div class="url-label">📡 Direct Download URL</div>
+            <a href="http://10.236.215.104:8080/tevish.apk" target="_blank">http://10.236.215.104:8080/tevish.apk</a>
+        </div>
+
+        <a href="/tevish.apk" download="tevish.apk" class="btn-download">
+            📲 Download TEVISH.apk (121 MB)
+        </a>
+
+        <div class="note">
+            <strong>Note:</strong> This is a debug APK for side-loading.<br>
+            Enable <em>Settings → Security → Install Unknown Apps</em> on Android before installing.
+        </div>
+
+        <div class="badge-row">
+            <div class="badge">Android <span>5.0+</span></div>
+            <div class="badge">Size <span>~121 MB</span></div>
+            <div class="badge">Offline <span>100%</span></div>
+            <div class="badge">No ads <span>✓</span></div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-detect server IP and update QR + download link
+        const serverBase = window.location.origin;
+        const apkUrl = serverBase + '/tevish.apk';
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&color=000000&bgcolor=ffffff&data=${encodeURIComponent(apkUrl)}`;
+        document.getElementById('qr-img').src = qrSrc;
+        document.querySelector('.url-box a').href = apkUrl;
+        document.querySelector('.url-box a').textContent = apkUrl;
+    </script>
+</body>
+</html>

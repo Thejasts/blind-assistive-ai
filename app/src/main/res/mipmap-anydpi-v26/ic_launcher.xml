@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/primary_dark" />
+    <foreground>
+        <inset android:insetTop="25%"
+            android:insetBottom="25%"
+            android:insetLeft="25%"
+            android:insetRight="25%">
+            <shape android:shape="oval">
+                <solid android:color="@color/accent" />
+            </shape>
+        </inset>
+    </foreground>
+</adaptive-icon>

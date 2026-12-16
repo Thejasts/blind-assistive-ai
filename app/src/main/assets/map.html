@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>TEVISH Map</title>
+
+    <!-- Leaflet CSS via CDN (WebView loads it on internet) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #060B14;
+            color: #f1f5f9;
+            overflow: hidden;
+        }
+
+        /* ── Top bar ── */
+        .topbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: rgba(7, 11, 20, 0.97);
+            border-bottom: 1px solid rgba(59,130,246,0.3);
+        }
+
+        .topbar-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #60A5FA;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #fff;
+            font-size: 1.1rem;
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* ── Map fills screen below topbar ── */
+        #map {
+            position: fixed;
+            top: 52px;
+            bottom: 175px;
+            left: 0; right: 0;
+            z-index: 1;
+        }
+
+        /* ── Destination confirm banner ── */
+        #dest-confirm {
+            display: none;
+            position: fixed;
+            bottom: 182px;
+            left: 10px; right: 10px;
+            background: rgba(7, 11, 20, 0.97);
+            border: 1.5px solid #10B981;
+            border-radius: 12px;
+            padding: 10px 14px;
+            z-index: 500;
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(16,185,129,0.35);
+        }
+
+        #dest-confirm.show { display: flex; }
+
+        .dest-info { flex: 1; min-width: 0; }
+        .dest-name { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dest-dist { font-size: 0.75rem; color: #10B981; font-weight: 600; margin-top: 2px; }
+
+        .btn-start {
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #10B981, #059669);
+            border: none;
+            color: white;
+            font-weight: 800;
+            font-size: 0.82rem;
+            padding: 10px 16px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        /* ── Bottom drawer ── */
+        .bottom-drawer {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            z-index: 200;
+            background: rgba(7, 11, 20, 0.98);
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding: 10px 12px 18px 12px;
+        }
+
+        /* Search bar */
+        .search-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .search-input {
+            flex: 1;
+            background: #162238;
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 9px;
+            color: #f1f5f9;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .search-input:focus { border-color: #3B82F6; }
+        .search-input::placeholder { color: #475569; }
+
+        .btn-search {
+            background: #3B82F6;
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 0.88rem;
+            padding: 10px 18px;
+            border-radius: 9px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Quick chips */
+        .chips-row {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+            scrollbar-width: none;
+        }
+        .chips-row::-webkit-scrollbar { display: none; }
+
+        .chip {
+            flex-shrink: 0;
+            background: rgba(22, 34, 56, 0.95);
+            border: 1px solid rgba(59,130,246,0.25);
+            border-radius: 99px;
+            color: #94A3B8;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 6px 13px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .chip:active {
+            background: rgba(59,130,246,0.2);
+            color: #60A5FA;
+        }
+
+        /* Status bar */
+        .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        #status-text {
+            font-size: 0.78rem;
+            color: #64748B;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #btn-gmaps {
+            display: none;
+            flex-shrink: 0;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #38BDF8;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* User marker */
+        .user-pulse {
+            position: absolute;
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            background: rgba(59,130,246,0.25);
+            animation: pulse 2s infinite;
+            top: 0; left: 0;
+        }
+        .user-core {
+            position: absolute;
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            background: #3B82F6;
+            border: 2px solid white;
+            top: 6px; left: 6px;
+        }
+        @keyframes pulse {
+            0%   { transform: scale(1); opacity: 0.7; }
+            70%  { transform: scale(2.2); opacity: 0; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+
+        /* Leaflet tile dark mode */
+        .leaflet-tile {
+            filter: brightness(0.85) contrast(1.1) saturate(0.85);
+        }
+
+        /* Loading overlay */
+        #loading {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #060B14;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .loader-icon { font-size: 3rem; animation: spin 2s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loader-text { font-size: 1rem; color: #60A5FA; font-weight: 700; }
+        .loader-sub  { font-size: 0.8rem; color: #475569; }
+    </style>
+</head>
+<body>
+
+<!-- Loading screen -->
+<div id="loading">
+    <div class="loader-icon">🗺️</div>
+    <div class="loader-text">Loading Map...</div>
+    <div class="loader-sub">Acquiring your location</div>
+</div>
+
+<!-- Top bar -->
+<div class="topbar">
+    <button class="btn-back" onclick="Android.closeMap()">✕</button>
+    <span class="topbar-title">🗺️ Tap map to set destination</span>
+    <span style="width:34px"></span>
+</div>
+
+<!-- Leaflet map -->
+<div id="map"></div>
+
+<!-- Destination confirm banner -->
+<div id="dest-confirm">
+    <div class="dest-info">
+        <div class="dest-name" id="dest-name">Tapped Location</div>
+        <div class="dest-dist" id="dest-dist"></div>
+    </div>
+    <button class="btn-start" onclick="startNavigation()">▶ START ROUTE</button>
+</div>
+
+<!-- Bottom drawer -->
+<div class="bottom-drawer">
+    <div class="search-row">
+        <input type="text" id="search-input" class="search-input" placeholder="🔍  Search address or place...">
+        <button class="btn-search" onclick="searchPlace()">GO</button>
+    </div>
+    <div class="chips-row">
+        <button class="chip" onclick="quickDest('metro','Central Metro Station',0.0032,0.0028)">🚇 Metro</button>
+        <button class="chip" onclick="quickDest('pharmacy','Apollo Pharmacy',0.0016,-0.0014)">💊 Pharmacy</button>
+        <button class="chip" onclick="quickDest('clinic','Health Clinic',-0.0022,0.0018)">🏥 Clinic</button>
+        <button class="chip" onclick="quickDest('bus','Bus Terminal',-0.0030,-0.0022)">🚌 Bus Stop</button>
+        <button class="chip" onclick="quickDest('grocery','Supermarket',0.0012,0.0025)">🛒 Grocery</button>
+        <button class="chip" onclick="quickDest('park','Botanical Garden',0.0042,-0.0020)">🌳 Park</button>
+    </div>
+    <div class="status-row">
+        <span id="status-text">Tap anywhere on the map to set your destination</span>
+        <a id="btn-gmaps" onclick="openGoogleMaps()">Open in Maps ↗</a>
+    </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // ── State ──
+    let map, userMarker, destMarker, previewMarker, routePolyline;
+    let userLat = 12.9716, userLon = 77.5946; // Bengaluru default
+    let pendingLat, pendingLon, pendingName;
+    let destLat, destLon;
+    let isNavigating = false;
+
+    // ── Haversine distance ──
+    function haversine(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const dLat = (lat2-lat1)*Math.PI/180;
+        const dLon = (lon2-lon1)*Math.PI/180;
+        const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    function fmtDist(m) {
+        return m >= 1000 ? `${(m/1000).toFixed(1)} km` : `${Math.round(m)} m`;
+    }
+
+    function bearing(lat1,lon1,lat2,lon2) {
+        const y = Math.sin((lon2-lon1)*Math.PI/180)*Math.cos(lat2*Math.PI/180);
+        const x = Math.cos(lat1*Math.PI/180)*Math.sin(lat2*Math.PI/180) -
+                  Math.sin(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.cos((lon2-lon1)*Math.PI/180);
+        return ((Math.atan2(y,x)*180/Math.PI)+360)%360;
+    }
+
+    function compassName(deg) {
+        const dirs = ['North','North-East','East','South-East','South','South-West','West','North-West'];
+        return dirs[Math.round(deg/45)%8];
+    }
+
+    // ── Init ──
+    function initMap() {
+        map = L.map('map', {
+            center: [userLat, userLon],
+            zoom: 16,
+            zoomControl: true,
+            attributionControl: false
+        });
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+        // User marker
+        const userIcon = L.divIcon({
+            className: '',
+            html: '<div class="user-pulse"></div><div class="user-core"></div>',
+            iconSize: [24,24], iconAnchor: [12,12]
+        });
+        userMarker = L.marker([userLat, userLon], { icon: userIcon }).addTo(map).bindPopup('<b>You are here</b>');
+
+        // Tap to preview
+        map.on('click', e => previewDest(e.latlng.lat, e.latlng.lng, 'Tapped Location'));
+
+        document.getElementById('loading').style.display = 'none';
+        setStatus('Tap anywhere on the map to drop a pin');
+    }
+
+    // ── GPS ──
+    function getGPS() {
+        if (!navigator.geolocation) { initMap(); return; }
+        navigator.geolocation.getCurrentPosition(pos => {
+            userLat = pos.coords.latitude;
+            userLon = pos.coords.longitude;
+            initMap();
+            map.setView([userLat, userLon], 16);
+
+            // Watch for movement
+            navigator.geolocation.watchPosition(p => {
+                userLat = p.coords.latitude;
+                userLon = p.coords.longitude;
+                if (userMarker) userMarker.setLatLng([userLat, userLon]);
+                if (isNavigating && destLat) {
+                    const d = Math.round(haversine(userLat,userLon,destLat,destLon));
+                    setStatus(`${fmtDist(d)} remaining to destination`);
+                    if (typeof Android !== 'undefined') {
+                        Android.speak(`${fmtDist(d)} to destination. Head ${compassName(bearing(userLat,userLon,destLat,destLon))}.`);
+                    }
+                }
+            }, ()=>{}, { enableHighAccuracy:true, maximumAge:3000 });
+
+        }, () => initMap(), { enableHighAccuracy:true, timeout:6000 });
+    }
+
+    // ── Preview destination ──
+    function previewDest(lat, lon, name) {
+        pendingLat = lat;
+        pendingLon = lon;
+        pendingName = name;
+
+        if (previewMarker) map.removeLayer(previewMarker);
+        previewMarker = L.marker([lat, lon], {
+            icon: L.divIcon({
+                className: '',
+                html: '<div style="width:20px;height:20px;background:#10B981;border:3px solid #fff;border-radius:50%;box-shadow:0 0 10px rgba(16,185,129,0.7)"></div>',
+                iconSize:[20,20], iconAnchor:[10,10]
+            })
+        }).addTo(map);
+
+        const d = fmtDist(haversine(userLat, userLon, lat, lon));
+        document.getElementById('dest-name').textContent = name;
+        document.getElementById('dest-dist').textContent = d + ' away';
+        document.getElementById('dest-confirm').classList.add('show');
+        setStatus(`📍 ${name} — ${d} away. Tap ▶ START ROUTE to navigate.`);
+    }
+
+    // ── Start navigation ──
+    async function startNavigation() {
+        if (!pendingLat) return;
+        destLat = pendingLat;
+        destLon = pendingLon;
+        isNavigating = true;
+        document.getElementById('dest-confirm').classList.remove('show');
+
+        // Place destination pin
+        if (destMarker) map.removeLayer(destMarker);
+        destMarker = L.marker([destLat, destLon]).addTo(map).bindPopup(`<b>${pendingName}</b>`).openPopup();
+        if (previewMarker) { map.removeLayer(previewMarker); previewMarker = null; }
+
+        // Draw route
+        await drawRoute(userLat, userLon, destLat, destLon);
+
+        // Announce
+        const d = Math.round(haversine(userLat, userLon, destLat, destLon));
+        const dir = compassName(bearing(userLat, userLon, destLat, destLon));
+        const msg = `Destination set: ${pendingName}. Distance: ${fmtDist(d)}. Head ${dir}.`;
+        setStatus(`🧭 ${fmtDist(d)} to ${pendingName} · Head ${dir}`);
+
+        // Speak via Android bridge
+        if (typeof Android !== 'undefined') {
+            Android.speak(msg);
+        }
+
+        // Show Google Maps button
+        document.getElementById('btn-gmaps').style.display = 'block';
+    }
+
+    // ── Draw route (OSRM with fallback) ──
+    async function drawRoute(lat1, lon1, lat2, lon2) {
+        let coords = [[lat1,lon1],[lat1+(lat2-lat1)*0.4,lon1],[lat2,lon2]];
+        try {
+            const url = `https://router.project-osrm.org/route/v1/foot/${lon1},${lat1};${lon2},${lat2}?overview=full&geometries=geojson`;
+            const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.routes?.[0]) coords = data.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+            }
+        } catch(e) { console.log('Offline fallback routing'); }
+
+        if (routePolyline) map.removeLayer(routePolyline);
+        routePolyline = L.polyline(coords, { color:'#10B981', weight:6, opacity:0.9, dashArray:'8,8' }).addTo(map);
+        map.fitBounds(routePolyline.getBounds(), { padding:[50,50] });
+    }
+
+    // ── Search ──
+    async function searchPlace() {
+        const q = document.getElementById('search-input').value.trim();
+        if (!q) return;
+        setStatus(`Searching for "${q}"...`);
+        if (typeof Android !== 'undefined') Android.speak(`Searching for ${q}`);
+        try {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1`;
+            const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.length > 0) {
+                    const place = data[0];
+                    pendingLat = parseFloat(place.lat);
+                    pendingLon = parseFloat(place.lon);
+                    pendingName = place.display_name.split(',')[0];
+                    map.setView([pendingLat, pendingLon], 16);
+                    previewDest(pendingLat, pendingLon, pendingName);
+                    return;
+                }
+            }
+        } catch(e) {}
+        setStatus(`"${q}" not found. Try a different search.`);
+    }
+
+    // ── Quick destinations ──
+    function quickDest(id, name, dLat, dLon) {
+        const lat = userLat + dLat;
+        const lon = userLon + dLon;
+        map.setView([lat, lon], 15);
+        previewDest(lat, lon, name);
+    }
+
+    // ── Open Google Maps ──
+    function openGoogleMaps() {
+        const url = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLon}&destination=${destLat},${destLon}&travelmode=walking`;
+        if (typeof Android !== 'undefined') {
+            Android.openUrl(url);
+        } else {
+            window.open(url, '_blank');
+        }
+    }
+
+    function setStatus(text) {
+        document.getElementById('status-text').textContent = text;
+    }
+
+    // Search on Enter
+    document.getElementById('search-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); searchPlace(); }
+    });
+
+    // ── Start ──
+    getGPS();
+</script>
+</body>
+</html>

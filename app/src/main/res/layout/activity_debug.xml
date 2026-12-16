@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_dark"
+    android:padding="24dp"
+    tools:context=".ui.DebugActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/text_debug_title"
+            style="@style/Tevish.Text.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/debug_title"
+            android:layout_marginBottom="32dp" />
+
+        <!-- FPS -->
+        <TextView
+            android:id="@+id/text_fps"
+            style="@style/Tevish.Text.Large"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp"
+            tools:text="FPS: 10.5" />
+
+        <!-- Inference Time -->
+        <TextView
+            android:id="@+id/text_inference"
+            style="@style/Tevish.Text.Large"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp"
+            tools:text="Inference: 45 ms" />
+
+        <!-- Average Latency -->
+        <TextView
+            android:id="@+id/text_latency_avg"
+            style="@style/Tevish.Text.Large"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp"
+            tools:text="Avg Latency: 120 ms" />
+
+        <!-- P50 Latency -->
+        <TextView
+            android:id="@+id/text_latency_p50"
+            style="@style/Tevish.Text.Large"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp"
+            tools:text="P50 Latency: 110 ms" />
+
+        <!-- P95 Latency -->
+        <TextView
+            android:id="@+id/text_latency_p95"
+            style="@style/Tevish.Text.Large"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp"
+            tools:text="P95 Latency: 250 ms" />
+
+        <!-- Delegate -->
+        <TextView
+            android:id="@+id/text_delegate"
+            style="@style/Tevish.Text.Large"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp"
+            tools:text="Delegate: GPU" />
+
+        <!-- Detections Count -->
+        <TextView
+            android:id="@+id/text_detections_count"
+            style="@style/Tevish.Text.Large"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp"
+            tools:text="Detections: 3" />
+
+        <!-- Raw Latency Log -->
+        <TextView
+            android:id="@+id/text_raw_log"
+            style="@style/Tevish.Text.Status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:background="@color/surface_dark"
+            android:fontFamily="monospace"
+            android:textSize="14sp"
+            android:layout_marginTop="16dp"
+            tools:text="capture: 2ms\npreprocess: 5ms\ninference: 42ms\n..." />
+
+        <!-- Back Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_back"
+            style="@style/Tevish.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Back"
+            android:layout_marginTop="24dp" />
+
+    </LinearLayout>
+</ScrollView>

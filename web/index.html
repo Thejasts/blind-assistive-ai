@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TEVISH — Offline AI Assistive Vision Web Platform</title>
+    <meta name="description" content="Offline on-device AI assistive perception for blind and low-vision users. Multimodal sensory guidance via spatial audio, haptics, and concise speech.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Leaflet.js Real Street Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <!-- TensorFlow.js & COCO-SSD for client-side offline neural inference -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Screen Reader Live Announcements -->
+    <div id="sr-announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+    <div class="app-container" id="app-root">
+        <!-- Header / Status Bar -->
+        <header class="app-header">
+            <div class="brand-block">
+                <div class="logo-mark" aria-hidden="true">
+                    <span class="pulse-ring"></span>
+                    <span class="logo-core">T</span>
+                </div>
+                <div>
+                    <h1 class="brand-title">TEVISH</h1>
+                    <p class="brand-subtitle">Offline Assistive Vision</p>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <!-- Direct APK Download & Phone Install Links -->
+                <a href="/tevish.apk" download="tevish.apk" class="btn-pill" style="text-decoration:none; background: linear-gradient(135deg, #10b981, #059669); color: white; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);" title="Download TEVISH Android App APK" aria-label="Download App APK">
+                    📲 Download App
+                </a>
+                <button id="btn-phone-install" class="btn-pill" style="background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.5); color: #60a5fa; cursor: pointer;" title="Get Phone Install Link & QR Code">
+                    📱 Phone Link
+                </button>
+                <button id="btn-toggle-nav" class="btn-pill btn-highlight" title="Real GPS Pedestrian Navigation" aria-label="Real Navigation Map">
+                    🧭 Route Map
+                </button>
+                <button id="btn-voice-assistant" class="btn-pill btn-voice" title="Hands-Free Voice Commands (Hotkey: V)" aria-label="Voice Assistant">
+                    🎤 Voice
+                </button>
+                <button id="btn-currency-text-tool" class="btn-pill btn-currency-highlight" title="Scan Note via Text/Numbers (Hotkey: U)" aria-label="Scan Note Text">
+                    💵 Scan Note
+                </button>
+                <button id="btn-medicine-tool" class="btn-pill btn-med" title="Medicine & Barcode Scanner (Hotkey: B)" aria-label="Scan Medicine & Barcode">
+                    💊 Medicine
+                </button>
+                <button id="btn-depth-toggle" class="btn-pill" title="Depth & Ground Drop / Stairs Analyzer (Hotkey: D)" aria-label="Depth Analyzer">
+                    ⚡ Depth
+                </button>
+                <button id="btn-caregiver-portal" class="btn-pill btn-caregiver" title="Caregiver Tele-Assistance (Hotkey: K)" aria-label="Caregiver Mode">
+                    👥 Caregiver
+                </button>
+                <button id="btn-benchmark-tool" class="btn-pill btn-benchmark" title="Academic Benchmark & Telemetry (Hotkey: T)" aria-label="Academic Benchmark">
+                    📊 Benchmark
+                </button>
+                <button id="btn-high-contrast" class="btn-icon" title="High Contrast Low-Vision Mode (Hotkey: H)" aria-label="High Contrast Mode">
+                    👁️
+                </button>
+                <button id="btn-color-tool" class="btn-icon" title="Identify Color at Crosshair (Hotkey: C)" aria-label="Identify Color">
+                    🎨
+                </button>
+                <button id="btn-light-tool" class="btn-icon" title="Light & Glare Detector (Hotkey: L)" aria-label="Check Room Light">
+                    💡
+                </button>
+
+                <div class="language-selector-wrap">
+                    <label for="lang-select" class="sr-only">Select Spoken Language</label>
+                    <select id="lang-select" class="btn-pill" aria-label="Spoken Language">
+                        <option value="en">English</option>
+                        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                        <option value="hi">हिन्दी (Hindi)</option>
+                    </select>
+                </div>
+
+                <button id="btn-toggle-hud" class="btn-icon" title="Toggle Developer Telemetry" aria-label="Toggle Developer Telemetry">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20v-6M6 20V10M18 20V4"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Viewport Area with Gesture Receiver -->
+        <main class="viewport-section" id="gesture-surface" tabindex="0" role="region" aria-label="Touch and Gesture Camera Area. Single tap to inspect ahead, double tap to toggle perception, swipe right for text, swipe left to find objects.">
+            <!-- Video & Canvas Layers -->
+            <div class="feed-wrapper">
+                <video id="webcam-feed" playsinline autoplay muted class="feed-layer feed-video hidden"></video>
+                <canvas id="detection-canvas" class="feed-layer feed-canvas"></canvas>
+
+                <!-- Central Path Visual Guide (Accessibility Swath) -->
+                <div class="path-guide-overlay" aria-hidden="true">
+                    <div class="path-boundary left"></div>
+                    <div class="path-corridor">
+                        <span class="corridor-label">PRIMARY WALKING CORRIDOR</span>
+                    </div>
+                    <div class="path-boundary right"></div>
+                </div>
+
+                <!-- Orientation Banner (Flat Table Detection Simulation) -->
+                <div id="orientation-alert" class="orientation-alert hidden" role="status">
+                    <div class="alert-content">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+                        <span>Device is lying flat on surface. Vision paused.</span>
+                    </div>
+                </div>
+
+                <!-- Emergency SOS Countdown Banner -->
+                <div id="sos-overlay" class="sos-overlay hidden" role="alertdialog" aria-modal="true">
+                    <div class="sos-card">
+                        <div class="sos-pulse-ring"></div>
+                        <h2 class="sos-title">EMERGENCY SOS</h2>
+                        <div id="sos-countdown" class="sos-timer">3</div>
+                        <div class="sos-contact-box">
+                            <label for="sos-phone-input" class="sos-phone-label">EMERGENCY PHONE NUMBER:</label>
+                            <div class="sos-input-row">
+                                <input type="tel" id="sos-phone-input" class="sos-phone-input" placeholder="+91 98765 43210 or 112" value="+91 98765 43210">
+                                <button id="btn-save-sos-phone" class="btn-save-phone" type="button">Save</button>
+                            </div>
+                        </div>
+                        <div id="sos-live-loc-display" class="sos-live-loc">Acquiring live GPS coordinates...</div>
+                        <p class="sos-instruction" id="sos-status-instruction">Broadcasting live GPS link to your emergency contact.</p>
+                        <div class="sos-actions-row">
+                            <a id="btn-send-sms-link" href="#" class="btn-sos-dispatch hidden">📱 SEND VIA SMS</a>
+                            <a id="btn-send-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-sos-dispatch btn-wa hidden">💬 SEND VIA WHATSAPP</a>
+                        </div>
+                        <button id="btn-cancel-sos" class="btn-sos-cancel">TAP TO CANCEL</button>
+                    </div>
+                </div>
+                <!-- Camera Prompt / Permission Overlay -->
+                <div id="camera-prompt-overlay" class="camera-prompt-overlay">
+                    <div class="prompt-card">
+                        <div class="prompt-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        </div>
+                        <h2 class="prompt-title">START REAL CAMERA</h2>
+                        <p class="prompt-desc">TEVISH uses your real camera to detect nearby obstacles and speak alerts in real-time for blind and low-vision assistance.</p>
+                        <button id="btn-start-camera" class="btn-primary-large" aria-label="Start Camera and Audio">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            START LIVE CAMERA
+                        </button>
+                        <div id="camera-status-msg" class="prompt-status">Click to grant camera permission & activate voice alerts</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sensory Feedback Bar -->
+            <div class="sensory-strip">
+                <div class="status-badge" id="perception-status-badge">
+                    <span class="status-dot active"></span>
+                    <span id="status-text">Camera Standby</span>
+                </div>
+                <div class="status-badge surface-badge" id="surface-badge" title="Walking Surface Analysis">
+                    <span class="status-icon">🚶</span>
+                    <span id="surface-text">Surface: Sidewalk</span>
+                </div>
+                <div class="spatial-audio-indicator" id="spatial-audio-puck" aria-hidden="true">
+                    <div class="audio-wave left"></div>
+                    <div class="audio-wave center"></div>
+                    <div class="audio-wave right"></div>
+                    <span id="spatial-label">3D Audio Ready</span>
+                </div>
+            </div>
+
+            <!-- Central Crosshair for Color Identification -->
+            <div id="color-crosshair" class="color-crosshair hidden" aria-hidden="true">
+                <div class="crosshair-ring"></div>
+                <div class="crosshair-dot"></div>
+                <div id="color-swatch-tag" class="color-swatch-tag">Aim at object to detect color</div>
+            </div>
+
+            <!-- Automatic Currency Detection Alert Banner (No Toggles Needed) -->
+            <div id="currency-alert-banner" class="currency-alert-banner hidden" role="status" aria-live="assertive">
+                <span class="currency-alert-icon">💵</span>
+                <span id="currency-alert-text">₹100 (100 Rupees note)</span>
+            </div>
+
+            <!-- Primary Announcement Card -->
+            <div class="announcement-card" id="announcement-card" role="status" aria-live="polite">
+                <div class="card-meta">
+                    <span class="card-tag" id="obstacle-tag">PRIMARY HAZARD</span>
+                    <span class="card-time" id="latency-tag">Inference: --</span>
+                </div>
+                <div class="card-speech" id="text-speech-output">
+                    TEVISH initialized. Click 'Start Live Camera' to begin obstacle perception.
+                </div>
+                <div class="card-metrics" id="detection-metrics-row">
+                    <span class="metric-pill" id="dir-metric">Direction: --</span>
+                    <span class="metric-pill" id="dist-metric">Distance: --</span>
+                    <span class="metric-pill" id="approach-metric">Speed: Stable</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- Touch Controls & Assistive Action Bar -->
+        <footer class="action-dock">
+            <button id="btn-toggle-power" class="btn-action btn-primary" aria-label="Start or Pause Perception">
+                <span class="btn-icon-wrap" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10"/></svg>
+                </span>
+                <span class="btn-text" id="toggle-power-text">PAUSE VISION</span>
+            </button>
+
+            <button id="btn-scan-currency" class="btn-action btn-currency" aria-label="Scan Currency Note Text">
+                <span class="btn-icon-wrap" aria-hidden="true">💵</span>
+                <span class="btn-text">SCAN NOTE</span>
+            </button>
+
+            <button id="btn-query-ahead" class="btn-action btn-secondary" aria-label="Query What Is Ahead">
+                <span class="btn-icon-wrap" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                </span>
+                <span class="btn-text">WHAT'S AHEAD</span>
+            </button>
+
+            <button id="btn-switch-source" class="btn-action btn-tertiary" aria-label="Flip Camera Front or Back">
+                <span class="btn-icon-wrap" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 16v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M16 8l4-4-4-4"/><path d="M4 16l-4 4 4 4"/></svg>
+                </span>
+                <span class="btn-text" id="source-btn-text">FLIP CAMERA</span>
+            </button>
+
+            <button id="btn-trigger-sos" class="btn-action btn-danger" aria-label="Emergency SOS Alert">
+                <span class="btn-icon-wrap" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"/></svg>
+                </span>
+                <span class="btn-text">EMERGENCY SOS</span>
+            </button>
+        </footer>
+
+        <!-- Currency Note Text/OCR Scanner Modal -->
+        <div id="currency-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="currency-modal-title">
+            <div class="modal-card modal-currency-card">
+                <div class="modal-header">
+                    <h2 id="currency-modal-title">💵 BANKNOTE TEXT & NUMERAL READER</h2>
+                    <button class="btn-close-modal" id="btn-close-currency" aria-label="Close dialog">&times;</button>
+                </div>
+                <p class="modal-desc">Reads printed numbers ("500", "200", "100", "50", "20", "10") and RBI text directly from the note.</p>
+                <div class="currency-scanner-box">
+                    <img id="currency-scan-preview" class="currency-scan-preview hidden" alt="Scanned banknote frame">
+                    <div id="currency-scan-spinner" class="currency-spinner">
+                        <div class="spinner-core"></div>
+                        <p id="currency-scan-status">Reading printed text and numbers...</p>
+                    </div>
+                    <div id="currency-scan-result-card" class="currency-result-card hidden">
+                        <h3 id="currency-result-title">Verified: ₹500 Note</h3>
+                        <p id="currency-result-sub">Numbers matched: 500</p>
+                    </div>
+                </div>
+                <div class="currency-modal-actions">
+                    <button id="btn-rescan-currency" class="btn-pill btn-highlight">📸 SCAN AGAIN</button>
+                    <button id="btn-close-currency-action" class="btn-pill">CLOSE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full-Screen Navigation Map Modal -->
+        <div id="nav-modal" class="nav-modal-fullscreen hidden" role="dialog" aria-modal="true" aria-labelledby="nav-title">
+            <!-- Top bar -->
+            <div class="nav-topbar">
+                <div class="nav-topbar-left">
+                    <span class="nav-topbar-icon">🗺️</span>
+                    <span id="nav-title" class="nav-topbar-title">TAP MAP TO SET DESTINATION</span>
+                </div>
+                <button class="nav-close-btn" id="btn-close-nav" aria-label="Close navigation">✕</button>
+            </div>
+
+            <!-- Map fills the rest of the screen -->
+            <div id="real-map-container" class="nav-map-full"></div>
+
+            <!-- Destination confirmation banner (appears after tap) -->
+            <div id="nav-dest-confirm" class="nav-dest-confirm hidden">
+                <div class="nav-dest-info">
+                    <span class="nav-dest-pin">📍</span>
+                    <span id="nav-dest-label">Tapped Location</span>
+                    <span id="nav-dest-dist" class="nav-dest-dist"></span>
+                </div>
+                <button id="btn-confirm-dest" class="nav-confirm-btn">▶ START ROUTE</button>
+            </div>
+
+            <!-- Bottom controls drawer -->
+            <div class="nav-bottom-drawer">
+                <!-- Search bar -->
+                <div class="nav-search-row">
+                    <input type="text" id="nav-search-input" class="nav-search-input" placeholder="🔍  Search address or place...">
+                    <button id="btn-search-nav" class="nav-search-btn">GO</button>
+                </div>
+
+                <!-- Quick destinations -->
+                <div class="nav-quick-row">
+                    <button class="nav-quick-btn" data-dest="metro">🚇 Metro</button>
+                    <button class="nav-quick-btn" data-dest="pharmacy">💊 Pharmacy</button>
+                    <button class="nav-quick-btn" data-dest="clinic">🏥 Clinic</button>
+                    <button class="nav-quick-btn" data-dest="bus_stop">🚌 Bus Stop</button>
+                    <button class="nav-quick-btn" data-dest="grocery">🛒 Grocery</button>
+                    <button class="nav-quick-btn" data-dest="park">🌳 Park</button>
+                </div>
+
+                <!-- Status + Google Maps -->
+                <div class="nav-status-row">
+                    <span id="nav-step-instruction" class="nav-status-text">Tap anywhere on the map to set your destination</span>
+                    <a id="btn-open-google-maps" href="#" target="_blank" rel="noopener noreferrer" class="nav-gmaps-btn hidden">
+                        Open in Maps ↗
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Find Object Modal / Selector -->
+        <div id="find-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="find-title">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h2 id="find-title">FIND OBJECT MODE</h2>
+                    <button class="btn-close-modal" id="btn-close-find" aria-label="Close find dialog">&times;</button>
+                </div>
+                <p class="modal-desc">Directional audio beeps will guide you toward your selected target.</p>
+                <div class="target-grid">
+                    <button class="btn-target" data-target="person">Person</button>
+                    <button class="btn-target" data-target="bottle">Water Bottle</button>
+                    <button class="btn-target" data-target="chair">Chair</button>
+                    <button class="btn-target" data-target="door">Door</button>
+                    <button class="btn-target" data-target="car">Vehicle</button>
+                    <button class="btn-target" data-target="bicycle">Bicycle</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Developer Telemetry HUD Drawer -->
+        <aside id="hud-drawer" class="hud-panel hidden" aria-label="Developer Telemetry Panel">
+            <div class="hud-header">
+                <h3>PERCEPTION TELEMETRY</h3>
+                <span class="hud-chip" id="hud-delegate-chip">WEBGL GPU</span>
+            </div>
+            <div class="hud-grid">
+                <div class="hud-stat">
+                    <span class="hud-label">FPS</span>
+                    <span class="hud-value" id="hud-fps">14.8</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="hud-label">Inference</span>
+                    <span class="hud-value" id="hud-inference">38ms</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="hud-label">Avg Latency</span>
+                    <span class="hud-value" id="hud-avg">54ms</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="hud-label">P95 Latency</span>
+                    <span class="hud-value" id="hud-p95">72ms</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="hud-label">Dropped Frames</span>
+                    <span class="hud-value" id="hud-dropped">0</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="hud-label">Target FPS</span>
+                    <span class="hud-value" id="hud-target-fps">15</span>
+                </div>
+            </div>
+            <div class="hud-actions">
+                <button id="btn-simulate-flat" class="btn-hud">Simulate Flat Surface (Sleep)</button>
+                <button id="btn-simulate-hazard" class="btn-hud">Simulate Approaching Vehicle</button>
+            </div>
+        </aside>
+    </div>
+
+    
+        <!-- Medicine & Barcode Scanner Modal -->
+        <div id="medicine-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="med-title">
+            <div class="modal-card modal-med-card">
+                <div class="modal-header">
+                    <h2 id="med-title">💊 MEDICINE & BARCODE IDENTIFIER</h2>
+                    <button class="btn-close-modal" id="btn-close-medicine" aria-label="Close dialog">&times;</button>
+                </div>
+                <p class="modal-desc">Hold pharmaceutical strip, bottle, or barcode in front of the camera.</p>
+                <div class="med-scanner-box">
+                    <img id="medicine-scan-preview" class="med-scan-preview" alt="Scanned medicine packaging">
+                    <div id="medicine-result-card" class="med-result-card hidden">
+                        <h3 id="med-name">Paracetamol 500mg</h3>
+                        <div class="med-badge" id="med-type">Analgesic & Antipyretic</div>
+                        <p class="med-row"><strong>Indication:</strong> <span id="med-indication">Pain relief and fever reduction.</span></p>
+                        <p class="med-row"><strong>Dosage Guide:</strong> <span id="med-dosage">1 tablet every 4-6 hours.</span></p>
+                        <p class="med-row med-warn"><strong>Safety Warning:</strong> <span id="med-warning">Do not exceed 4000mg/day.</span></p>
+                    </div>
+                </div>
+                <div class="modal-actions" style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end;">
+                    <button id="btn-rescan-medicine" class="btn-pill btn-highlight">📸 SCAN NEXT MEDICINE</button>
+                    <button id="btn-close-medicine-action" class="btn-pill">CLOSE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Caregiver Tele-Assistance & Remote Monitor Modal -->
+        <div id="caregiver-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cg-title">
+            <div class="modal-card modal-caregiver-card">
+                <div class="modal-header">
+                    <h2 id="cg-title">👥 CAREGIVER & FAMILY TELE-ASSISTANCE</h2>
+                    <button class="btn-close-modal" id="btn-close-caregiver" aria-label="Close dialog">&times;</button>
+                </div>
+                <p class="modal-desc">Remote monitoring feed with live GPS coordinates and directional dispatch controls.</p>
+                <div class="caregiver-grid">
+                    <div class="caregiver-video-wrap">
+                        <canvas id="caregiver-mirror-canvas" class="caregiver-canvas"></canvas>
+                        <div class="caregiver-gps-tag" id="caregiver-gps-coords">Acquiring live GPS fix...</div>
+                    </div>
+                    <div class="caregiver-controls-wrap">
+                        <h4 style="margin-bottom:8px; color:#38BDF8;">REMOTE AUDIO & HAPTIC COMMANDS</h4>
+                        <div class="cg-btn-grid">
+                            <button id="btn-caregiver-stop" class="btn-cg-danger">🚨 WARN STOP</button>
+                            <button id="btn-caregiver-left" class="btn-cg-action">⬅️ STEP LEFT</button>
+                            <button id="btn-caregiver-right" class="btn-cg-action">➡️ STEP RIGHT</button>
+                            <button id="btn-caregiver-clear" class="btn-cg-success">✅ CLEAR PATH</button>
+                        </div>
+                        <div style="margin-top:14px;">
+                            <label for="caregiver-custom-msg" style="font-size:0.75rem; color:#94A3B8; font-weight:700;">DISPATCH VOICE MESSAGE TO USER:</label>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <input type="text" id="caregiver-custom-msg" class="caregiver-input" placeholder="e.g., Turn around and take the elevator" style="flex:1; padding:8px 12px; background:#1E293B; border:1px solid #334155; color:white; border-radius:8px;">
+                                <button id="btn-caregiver-send-msg" class="btn-pill btn-highlight">SPEAK</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Academic Benchmark & Usability Telemetry Modal -->
+        <div id="benchmark-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bm-title">
+            <div class="modal-card modal-benchmark-card">
+                <div class="modal-header">
+                    <h2 id="bm-title">📊 ACADEMIC BENCHMARK & SYSTEM TELEMETRY</h2>
+                    <button class="btn-close-modal" id="btn-close-benchmark" aria-label="Close dialog">&times;</button>
+                </div>
+                <p class="modal-desc">Real-time statistical latency percentiles, throughput, and cognitive suppression metrics for thesis evaluation.</p>
+                <div class="benchmark-stats-grid">
+                    <div class="bm-box"><span class="bm-val" id="bm-p50">-- ms</span><span class="bm-lbl">p50 Median Latency</span></div>
+                    <div class="bm-box"><span class="bm-val" id="bm-p90">-- ms</span><span class="bm-lbl">p90 Tail Latency</span></div>
+                    <div class="bm-box"><span class="bm-val" id="bm-p99">-- ms</span><span class="bm-lbl">p99 Worst-Case</span></div>
+                    <div class="bm-box"><span class="bm-val" id="bm-fps">-- FPS</span><span class="bm-lbl">Throughput Stability</span></div>
+                    <div class="bm-box"><span class="bm-val" id="bm-frames">0</span><span class="bm-lbl">Analyzed Frames</span></div>
+                    <div class="bm-box"><span class="bm-val" id="bm-suppressed">0 (0%)</span><span class="bm-lbl">Clutter Suppressed</span></div>
+                </div>
+                <div style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end;">
+                    <button id="btn-export-benchmark-csv" class="btn-pill btn-highlight" style="background:linear-gradient(135deg, #10B981, #059669);">📥 EXPORT CSV REPORT (THESIS)</button>
+                    <button id="btn-close-bm-action" class="btn-pill">CLOSE</button>
+                </div>
+            </div>
+        </div>
+
+    <!-- Phone Install Modal -->
+    <div id="phone-modal" class="modal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); backdrop-filter:blur(10px); display:none; align-items:center; justify-content:center; z-index:9999;">
+        <div style="background:#0f172a; border:1px solid rgba(59,130,246,0.4); border-radius:16px; padding:24px; max-width:440px; width:92%; color:#f8fafc; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.7); position:relative;">
+            <button id="btn-close-phone-modal-x" style="position:absolute; top:12px; right:16px; background:none; border:none; color:#94a3b8; font-size:1.6rem; cursor:pointer;" aria-label="Close">×</button>
+            <h2 style="margin-bottom:8px; font-size:1.3rem; display:flex; align-items:center; justify-content:center; gap:8px;">📱 Install TEVISH on Your Phone</h2>
+            <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:18px;">Scan this QR code with your phone camera or visit the link below to download the app:</p>
+            
+            <div style="background:white; padding:12px; border-radius:12px; display:inline-block; margin-bottom:16px; box-shadow:0 4px 14px rgba(0,0,0,0.4);">
+                <img id="qr-code-img" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=http://10.236.215.104:8080/tevish.apk" alt="Download QR Code" style="display:block; width:180px; height:180px;">
+            </div>
+            
+            <div style="background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.1); padding:10px 14px; border-radius:8px; margin-bottom:18px; text-align:left;">
+                <div style="font-size:0.7rem; color:#64748b; font-weight:700; text-transform:uppercase; margin-bottom:4px;">Phone Browser Download URL:</div>
+                <a id="phone-download-link" href="http://10.236.215.104:8080/tevish.apk" target="_blank" style="color:#38bdf8; font-family:monospace; font-size:0.85rem; word-break:break-all; text-decoration:underline;">http://10.236.215.104:8080/tevish.apk</a>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <a href="/tevish.apk" download="tevish.apk" style="flex:1; background:linear-gradient(135deg, #10b981, #059669); color:white; padding:11px 16px; border-radius:8px; text-decoration:none; font-weight:700; font-size:0.9rem; display:inline-block;">📲 Direct Download (.apk)</a>
+                <button id="btn-close-phone-modal" style="background:#334155; color:white; border:none; padding:11px 18px; border-radius:8px; font-weight:600; font-size:0.9rem; cursor:pointer;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script loading: Leaflet, OCR Text Reader, Currency Classifier, Navigation Engine, App Controller -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="tesseract.min.js"></script>
+    <script src="voiceAssistant.js"></script>
+    <script src="medicineScanner.js"></script>
+    <script src="depthAnalyzer.js"></script>
+    <script src="caregiver.js"></script>
+    <script src="telemetry.js"></script>
+    <script src="currency.js"></script>
+    <script src="navigation.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
