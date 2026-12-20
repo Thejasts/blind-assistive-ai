@@ -1,0 +1,13 @@
+path: C:/Users/VINOD K/OneDrive/Documents/Desktop/currency detector/Indian Currency
+  detection.v1i.yolov8
+train: train/images
+val: valid/images
+test: test/images
+nc: 6
+names:
+  0: '10'
+  1: '100'
+  2: '20'
+  3: '200'
+  4: '50'
+  5: '500'
