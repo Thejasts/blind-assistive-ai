@@ -77,4 +77,20 @@ Open **http://127.0.0.1:5000** in your browser.
 - **Voice Assistance**: Auto-announces detected denominations and totals with **Browser Speech Synthesis** or **Server `pyttsx3`**, configurable speed, cooldown, and mute controls.
 - **Uncertainty & Quality Handling**: Dual confidence thresholds (`confident` vs `uncertain`), overlapping conflicting-class ambiguity check, multi-frame stability filter for live mode, and low-light/blur guidance.
 - **Real Metrics Dashboard**: Displays actual YOLOv8 `mAP50`, `mAP50-95`, precision, recall, per-class metrics, training curves, and confusion matrix.
-- **Keyboard Shortcuts**: `S` start/stop camera, `R` repeat last announcement, `M` mute/unmute voice, `Space` capture snapshot (when camera is active).
+- **Keyboard Shortcuts**: `S` start/stop camera, `R` repeat last announcement, `M` mute/unmute voice, `Space` capture snapshot (when camera is active).Dataset
+
+The dataset used for training and testing this Currency Detection model is available here:
+
+Download Currency Detection Dataset:https://drive.google.com/file/d/125a2noWqfS1qfaWtG70TEhQamGErMbjD/view?usp=sharing
+
+Instructions
+
+Download the dataset ZIP file.
+
+Extract the ZIP file.
+
+Place the dataset in the required project directory.
+
+Install the dependencies using pip install -r requirements.txt.
+
+Run the application using the instructions above.
