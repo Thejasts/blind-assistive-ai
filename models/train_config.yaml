@@ -1,0 +1,7 @@
+base_model: C:\Users\VINOD K\OneDrive\Documents\Desktop\currency detector\runs\indian_currency_yolov8n\weights\last.pt
+mode: unique
+epochs: 10
+imgsz: 320
+batch: 16
+device: cpu
+run_dir: C:\Users\VINOD K\OneDrive\Documents\Desktop\currency detector\runs\indian_currency_yolov8n
