@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ultralytics/
+runs/
+*.zip
+Indian Currency detection.v1i.yolov8/
